@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>چی بپزم؟</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f6f4ee;color:#26332a}
+.app{max-width:430px;margin:auto;min-height:100vh;background:#fffdf8;padding:18px 16px 28px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-size:22px;font-weight:800}.logo span{font-size:25px}
+.icon{width:40px;height:40px;border:0;border-radius:50%;background:#f0eee5;font-size:20px}
+h1{font-size:25px;margin:12px 0 7px}.sub{color:#777;font-size:13px;margin-bottom:18px}
+.card{background:#fff;border:1px solid #ebe7dc;border-radius:20px;padding:15px;margin-bottom:14px;box-shadow:0 4px 16px #00000008}
+.label{font-weight:700;font-size:15px;margin-bottom:12px}
+.ingredients{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.ing{border:1px solid #e4e0d5;background:#fff;border-radius:14px;padding:9px 4px;text-align:center;font-size:11px;cursor:pointer;transition:.15s}
+.ing .emoji{font-size:25px;display:block;margin-bottom:5px}.ing.active{border:2px solid #49a447;background:#f3fbf0}
+.row{display:flex;gap:8px}.choice{flex:1;border:1px solid #e4e0d5;background:white;border-radius:13px;padding:12px 7px;text-align:center;font-size:12px;cursor:pointer}.choice.active{border:2px solid #49a447;background:#f3fbf0;color:#27702b;font-weight:700}
+.counter{display:flex;align-items:center;justify-content:space-between;border:1px solid #e4e0d5;border-radius:14px;padding:7px 12px}.counter button{width:36px;height:36px;border:0;border-radius:50%;background:#f0eee5;font-size:20px}.num{font-size:20px;font-weight:800}
+.mainbtn{width:100%;border:0;border-radius:17px;padding:16px;background:#42a447;color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 7px 18px #42a44730}
+.secondary{width:100%;border:1px dashed #b8b5a9;border-radius:15px;padding:12px;background:#fff;font-size:13px;margin-top:9px;cursor:pointer}
+.hidden{display:none}.back{border:0;background:none;font-size:22px;cursor:pointer}
+.recipe{display:flex;gap:11px;align-items:center;border:1px solid #e8e4da;border-radius:18px;padding:10px;margin:10px 0;cursor:pointer;background:#fff}.foodpic{width:78px;height:78px;border-radius:14px;display:grid;place-items:center;font-size:42px;background:#f1eee2}.rname{font-weight:800;margin-bottom:8px}.meta{font-size:11px;color:#777}.tag{display:inline-block;margin-top:7px;background:#edf8e9;color:#327535;border-radius:9px;padding:4px 7px;font-size:10px}
+.step{display:flex;gap:10px;margin:12px 0}.stepno{min-width:30px;height:30px;border-radius:50%;background:#42a447;color:white;display:grid;place-items:center;font-weight:800}.steptext{font-size:13px;line-height:1.9}
+.small{font-size:11px;color:#777}.empty{text-align:center;padding:28px 10px;color:#777}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo"><span>🍳</span> چی بپزم؟</div><button class="icon">♡</button></header>
+
+<section id="home">
+<h1>امروز چی تو خونه داری؟</h1>
+<div class="sub">مواد غذایی‌ات را انتخاب کن تا غذاهای مناسب پیشنهاد بدهم.</div>
+
+<div class="card">
+<div class="label">🧊 داخل یخچال و کابینت</div>
+<div class="ingredients" id="ingredients"></div>
+<button class="secondary" onclick="alert('در نسخه بعد: عکس یخچال را می‌گیری و مواد غذایی به‌صورت خودکار شناسایی می‌شوند 📸')">📸 از یخچالم عکس بگیر</button>
+</div>
+
+<div class="card">
+<div class="label">👨‍👩‍👧 چند نفر هستید؟</div>
+<div class="counter"><button onclick="changePeople(-1)">−</button><div><span class="num" id="people">2</span> نفر</div><button onclick="changePeople(1)">+</button></div>
+</div>
+
+<div class="card">
+<div class="label">⏱️ چقدر وقت داری؟</div>
+<div class="row" id="times">
+<button class="choice active" data-time="15">⚡ ۱۵ دقیقه</button>
+<button class="choice" data-time="30">🕐 ۳۰ دقیقه</button>
+<button class="choice" data-time="60">🐢 مهم نیست</button>
+</div>
+</div>
+
+<button class="mainbtn" onclick="suggest()">🍽️ ببینم چی میشه پخت!</button>
+</section>
+
+<section id="results" class="hidden">
+<header><button class="back" onclick="show('home')">→</button><div class="logo">پیشنهادهای امشب 🍽️</div><div></div></header>
+<div class="sub" id="resultSub"></div>
+<div id="recipes"></div>
+</section>
+
+<section id="detail" class="hidden">
+<header><button class="back" onclick="show('results')">→</button><div class="logo">دستور پخت</div><div></div></header>
+<div class="card">
+<div style="font-size:58px;text-align:center">🍗🥔</div>
+<h1 id="detailName">مرغ تابه‌ای با سیب‌زمینی</h1>
+<div class="small">⏱️ ۳۰ دقیقه &nbsp; • &nbsp; 👨‍👩‍👧 ۲ نفر &nbsp; • &nbsp; 💰 اقتصادی</div>
+<hr style="border:0;border-top:1px solid #eee;margin:15px 0">
+<div class="label">مواد لازم</div>
+<div id="detailIng" class="small" style="line-height:2"></div>
+</div>
+<div class="card">
+<div class="label">👨‍🍳 مراحل آماده‌سازی</div>
+<div id="steps"></div>
+<button class="mainbtn" onclick="alert('آفرین! مرحله اول انجام شد 👏')">✓ شروع آشپزی</button>
+</div>
+</section>
+</div>
+
+<script>
+const data=[
+['🍗','مرغ'],['🥩','گوشت'],['🥚','تخم‌مرغ'],['🥔','سیب‌زمینی'],['🍅','گوجه'],['🧅','پیاز'],
+['🍚','برنج'],['🍝','ماکارونی'],['🫘','حبوبات'],['🧀','پنیر'],['🥛','شیر'],['🥬','سبزیجات']
+];
+let selected=new Set(), people=2, time=15;
+const ingEl=document.getElementById('ingredients');
+data.forEach(([e,n])=>{let b=document.createElement('button');b.className='ing';b.innerHTML=`<span class="emoji">${e}</span>${n}`;b.onclick=()=>{b.classList.toggle('active');selected.has(n)?selected.delete(n):selected.add(n)};ingEl.appendChild(b)});
+document.querySelectorAll('#times .choice').forEach(b=>b.onclick=()=>{document.querySelectorAll('#times .choice').forEach(x=>x.classList.remove('active'));b.classList.add('active');time=+b.dataset.time});
+function changePeople(x){people=Math.max(1,Math.min(10,people+x));document.getElementById('people').textContent=people}
+function show(id){['home','results','detail'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');scrollTo(0,0)}
+function suggest(){
+ if(selected.size===0){alert('اول چند ماده غذایی که در خانه داری انتخاب کن 😊');return}
+ const s=[...selected];
+ const recipes=[];
+ if(s.includes('مرغ')&&s.includes('سیب‌زمینی')) recipes.push(['🍗','مرغ تابه‌ای با سیب‌زمینی','۳۰ دقیقه','مواد موجود در خانه']);
+ if(s.includes('تخم‌مرغ')&&s.includes('سیب‌زمینی')) recipes.push(['🥔','کوکو سیب‌زمینی','۳۰ دقیقه','مواد موجود در خانه']);
+ if(s.includes('ماکارونی')&&(s.includes('گوشت')||s.includes('مرغ'))) recipes.push(['🍝','ماکارونی با گوشت و سس گوجه','۳۰ دقیقه','۱ قلم کمبود']);
+ if(s.includes('برنج')&&s.includes('حبوبات')) recipes.push(['🍚','عدس‌پلو ساده','۴۵ دقیقه','مواد موجود در خانه']);
+ if(s.includes('تخم‌مرغ')&&s.includes('گوجه')) recipes.push(['🍳','املت گوجه و تخم‌مرغ','۱۵ دقیقه','مواد موجود در خانه']);
+ if(recipes.length===0) recipes.push(['🍳','املت مخصوص با مواد موجود','۱۵ دقیقه','با مواد انتخابی شما']);
+ document.getElementById('resultSub').textContent=`برای ${people} نفر • با ${s.join('، ')} • زمان: ${time===60?'مهم نیست':time+' دقیقه'}`;
+ const box=document.getElementById('recipes');box.innerHTML='';
+ recipes.slice(0,5).forEach((r,i)=>{let d=document.createElement('div');d.className='recipe';d.innerHTML=`<div class="foodpic">${r[0]}</div><div><div class="rname">${r[1]}</div><div class="meta">⏱️ ${r[2]} &nbsp; • &nbsp; 👨‍👩‍👧 ${people} نفر</div><span class="tag">✓ ${r[3]}</span></div>`;d.onclick=()=>detail(r);box.appendChild(d)});
+ show('results')
+}
+function detail(r){
+ document.getElementById('detailName').textContent=r[1];
+ document.getElementById('detailIng').innerHTML=[...selected].map(x=>'✓ '+x).join('<br>')+'<br>✓ نمک و ادویه به مقدار لازم<br>✓ روغن به مقدار لازم';
+ document.getElementById('steps').innerHTML=[
+ 'مواد را آماده و خرد کنید.',
+ 'تابه را گرم کنید و روغن را اضافه کنید.',
+ 'مواد اصلی را اضافه کنید و طبق دستور، با حرارت مناسب بپزید.',
+ 'نمک و ادویه را تنظیم کنید.',
+ 'غذا را سرو کنید و نوش جان! 😋'
+ ].map((x,i)=>`<div class="step"><div class="stepno">${i+1}</div><div class="steptext">${x}</div></div>`).join('');
+ show('detail')
+}
+</script>
+</body>
+</html>
